@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ежедневный стих Библии — Открытки и Обои</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0b162c 0%, #163058 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .header { text-align: center; }
+    .header h1 { font-size: 20px; font-weight: 700; color: #ffffff; }
+    .header p { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+    .controls {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .chip {
+      background: rgba(255,255,255,0.12);
+      color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active { background: #e2b86b; color: #0f172a; font-weight: 700; border-color: #e2b86b; }
+    input[type="text"] {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]::placeholder { color: #94a3b8; }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 9 / 13;
+      border-radius: 20px;
+      border: 2px solid rgba(226, 184, 107, 0.6);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(145deg, #0f172a, #1e3a5f);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+      position: relative;
+    }
+    .occasion { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #e2b86b; margin-bottom: 10px; font-weight: 600; }
+    .to-name { font-size: 16px; color: #fde68a; font-weight: 600; margin-bottom: 14px; min-height: 20px; }
+    .verse { font-family: Georgia, serif; font-size: 18px; line-height: 1.5; color: #ffffff; }
+    .divider { width: 48px; height: 2px; background: #e2b86b; margin: 18px 0 12px; }
+    .ref { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #e2b86b; text-transform: uppercase; }
+    .watermark { position: absolute; bottom: 12px; font-size: 11px; color: rgba(255,255,255,0.48); }
+    .watermark.hidden { display: none; }
+    .actions { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 8px; }
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #e2b86b; color: #0f172a; }
+    .btn-secondary { background: rgba(255,255,255,0.12); color: #f8fafc; }
+    .btn-ad { background: #2563eb; color: #ffffff; font-size: 14px; }
+    .btn-stars { background: linear-gradient(90deg, #f59e0b, #eab308); color: #0f172a; font-size: 15px; }
+    #status { font-size: 12px; color: #cbd5e1; text-align: center; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Библейские Открытки и Обои</h1>
+    <p>Персональное благословение • 9:16 для Stories и телефона</p>
+  </div>
+
+  <div class="controls">
+    <div class="chips" id="occasions">
+      <div class="chip active" data-label="Доброе утро">☀️ Доброе утро</div>
+      <div class="chip" data-label="С днём рождения">🎂 С днём рождения</div>
+      <div class="chip" data-label="Поддержка">🤍 Поддержка</div>
+      <div class="chip" data-label="Вечерняя молитва">🌙 Вечерняя молитва</div>
+    </div>
+    <input type="text" id="nameInput" maxlength="40" placeholder="Имя близкого (например: Для мамы, Анне)" oninput="render()" />
+  </div>
+
+  <div class="card" id="card">
+    <div class="occasion" id="occasionLabel">Доброе утро</div>
+    <div class="to-name" id="toName"></div>
+    <div class="verse" id="verseText">«Загрузка...»</div>
+    <div class="divider"></div>
+    <div class="ref" id="verseRef"></div>
+    <div class="watermark" id="watermark">@dailybiblerubot</div>
+  </div>
+
+  <div class="actions">
+    <div class="row">
+      <button class="btn-secondary" onclick="prevVerse()">← Назад</button>
+      <button class="btn-secondary" onclick="nextTheme()">🎨 Тема</button>
+      <button class="btn-secondary" onclick="nextVerse()">Далее →</button>
+    </div>
+    <button class="btn-ad" onclick="unlockWithAd()">🎬 Скачать без водяного знака (бесплатно за рекламу)</button>
+    <button class="btn-stars" onclick="buyWithStars()">⭐ Навсегда без рекламы и знака — 50 Stars</button>
+    <button class="btn-primary" onclick="shareVerse()">Поделиться открыткой</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const ADSGRAM_BLOCK_ID = "68799"; // Active Adsgram Rewarded Video blockId
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const themes = [
+      ["#0f172a", "#1e3a5f"],
+      ["#18261e", "#2f4838"],
+      ["#2d1e2f", "#6b4e57"],
+      ["#1b2028", "#323d4f"],
+      ["#102a43", "#243b53"]
+    ];
+    let verses = [];
+    let index = 0;
+    let themeIndex = 0;
+    let occasion = "Доброе утро";
+    let unlocked = false;
+
+    document.querySelectorAll("#occasions .chip").forEach(el => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll("#occasions .chip").forEach(c => c.classList.remove("active"));
+        el.classList.add("active");
+        occasion = el.dataset.label;
+        render();
+      });
+    });
+
+    async function load() {
+      const res = await fetch("verses_ru.json");
+      verses = await res.json();
+      const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+      index = Math.abs(day) % verses.length;
+      render();
+    }
+
+    function render() {
+      if (!verses.length) return;
+      const v = verses[index];
+      const name = document.getElementById("nameInput").value.trim();
+      document.getElementById("occasionLabel").textContent = occasion;
+      document.getElementById("toName").textContent = name ? `Благословения: ${name}` : "";
+      document.getElementById("verseText").textContent = "«" + v.text + "»";
+      document.getElementById("verseRef").textContent = v.reference + " • СИНОДАЛЬНЫЙ";
+      document.getElementById("watermark").classList.toggle("hidden", unlocked);
+      const [c1, c2] = themes[themeIndex];
+      document.getElementById("card").style.background = `linear-gradient(145deg, ${c1}, ${c2})`;
+    }
+
+    function prevVerse() { index = (index - 1 + verses.length) % verses.length; render(); }
+    function nextVerse() { index = (index + 1) % verses.length; render(); }
+    function nextTheme() { themeIndex = (themeIndex + 1) % themes.length; render(); }
+
+    function shareVerse() {
+      const v = verses[index];
+      const name = document.getElementById("nameInput").value.trim();
+      const header = name ? `${occasion} — ${name}\n\n` : `${occasion}\n\n`;
+      const text = `${header}«${v.text}» — ${v.reference}\n@dailybiblerubot`;
+      navigator.clipboard?.writeText(text);
+      document.getElementById("status").textContent = "Текст открытки скопирован! Поделитесь с близкими.";
+    }
+
+    async function unlockWithAd() {
+      if (ADSGRAM_BLOCK_ID && window.Adsgram) {
+        try {
+          const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+          await AdController.show();
+          unlocked = true;
+          render();
+          document.getElementById("status").textContent = "Готово! Водяной знак убран.";
+          return;
+        } catch {
+          document.getElementById("status").textContent = "Реклама не завершилась. Попробуйте снова.";
+          return;
+        }
+      }
+      document.getElementById("status").textContent = "Вставьте свой Adsgram blockId в index.html для показа рекламы.";
+    }
+
+    function buyWithStars() {
+      document.getElementById("status").textContent = "Оплата через Telegram Stars (50 ⭐) подключается через Bot API (currency: XTR).";
+      if (tg && tg.showAlert) {
+        tg.showAlert("Чтобы активировать оплату 50 ⭐, подключите invoice link от @dailybiblerubot.");
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
